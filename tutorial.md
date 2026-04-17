@@ -1,93 +1,83 @@
-# Step 1: GitHub Link kopieren 
+# Paso 1: Copiar el enlace del repositorio
 https://github.com/echtelerp/IoT-Stack-tutorial
 
-# Step 2: 
-Github repository auf raspberry Pi clonen
-dazu installieren wir zuerst git auf dem pi
-wir loggen uns mittels 
-> ssh pi@dockerPi 
-am rasperry pi an.
-dann:
-> sudo apt-get install git
+# Paso 2: Clonar el repositorio en la Raspberry Pi
+Primero instala Git en la Raspberry Pi y conectate por SSH:
 
-der clone befehl klont das git Repository in die location an der ihr euch im moment befindet. also das Home Verzeichnis. 
-mit:
-> git clone https://github.com/echtelerp/IoT-Stack-tutorial.git 
+> ssh pi@dockerPi
 
-> ls -la lassen wir uns dieses anzeigen. 
- mit cd <muss ich noch einfügen>
- navigieren wir in das geklonte verzeichnis. 
- > noch ein ls -la 
- zeigt uns die struktur an. 
+Despues instala Git:
 
-# Step 3: wir schauen uns die neue Struktur an
+> sudo apt-get update
+> sudo apt-get install -y git
 
-Ich mache bei allen meine Projekten die selbe Struktur.
-Jeweils der container den ich einbinden will bekommt einen Ordner 
-z.B. der Ordner nodered. 
-In den Ordner lege ich leeres ein dockerfile. 
-Im einfachsten Fall ist im file nur des Basis Image mittels FROM  Statemen eingebunden. Also im dockerfile: 
+Ahora clona el repositorio en el directorio actual (normalmente el home):
+
+> git clone https://github.com/echtelerp/IoT-Stack-tutorial.git
+
+Revisa los archivos:
+
+> ls -la
+
+Entra a la carpeta clonada:
+
+> cd IoT-Stack-tutorial
+
+Y vuelve a revisar la estructura:
+
+> ls -la
+
+# Paso 3: Revisar la estructura del proyecto
+La idea es usar una carpeta por servicio (por ejemplo nodered, grafana, mosquitto, influx, etc.).
+
+Dentro de cada carpeta hay un Dockerfile. En el caso mas simple, solo se define una imagen base:
 
 > FROM ...
 
-Wie kommt man zu den basis images: 
-dazu suchen wir die container auf dockerhub unter:
+Las imagenes base se buscan en Docker Hub:
 https://hub.docker.com
 
-die verwendeten Seiten in diesem Tutorial sind folgende:
+En este tutorial se usan estas referencias:
 
 Grafana: https://hub.docker.com/r/grafana/grafana
-NodeRed: https://hub.docker.com/r/nodered/node-red
-MQTT Broker: https://hub.docker.com/_/eclipse-mosquitto
+Node-RED: https://hub.docker.com/r/nodered/node-red
+MQTT Broker (Mosquitto): https://hub.docker.com/_/eclipse-mosquitto
 InfluxDB: https://hub.docker.com/_/influxdb
 
-Ich habe also schon für jeden Serive den ich nutzen will genau das gemacht. 
+# Paso 4: Entender docker-compose.yaml
+En el archivo compose, cada contenedor esta definido como un servicio.
 
-# Step 4: 
-Wir schauen uns die Docker Compose datei an. 
+- networks permite que los contenedores se comuniquen entre si.
+- volumes permite persistir datos aunque el contenedor se reinicie.
+- ports define que puertos del host se publican hacia cada contenedor.
 
-Jeder Container ist als ein Service deklariert. 
-damit die Container untereinader und miteinander sprechen können gibt es die networks option. 
-um sicherzustellen, dass die einstellungen persistent sind habe ich jeweils auch die volumes benannt. 
-Der teil ports gibt an weleche ports aus dem container gemappt sind. 
+Como cada servicio tiene su propio Dockerfile, se usa build para construir imagenes personalizadas.
 
-nun da wir für jeden service einen ordner mit einem Dockerfile haben nutzen wir den build befehl um die container auch bauen zu lassen. Dies hat im späteren den vorteil, dass wir direkt konfigurationen etc. mit in den Container bauen können. 
+# Paso 5: Levantar y probar el stack
+Inicia todos los servicios:
 
+> docker-compose up -d
 
-# Step 5: 
-> docker-compose up -d 
+Verifica que esten corriendo:
 
-mit dem Befehl starten wir den gesamten Service Stack. 
-
-
-jetzt testen wir das ganze: 
-
-zuerst 
 > docker ps
 
-dann navigieren wir in einem browser zu
-> dockerPi:1880 -> nodered
-dann in einem neuen Tab zu: 
-> dockerPi:3001 -> grafana
+Prueba en el navegador:
 
-und spielen dort ein bisschen herum :-) 
+> http://dockerPi:1880  (Node-RED)
+> http://dockerPi:3001  (Grafana)
 
-umd den stack zu beenden in der Kmandozeile:
+# Paso 6: Detener y limpiar recursos
+Para detener el stack:
 
 > docker-compose down
 
+Para limpiar recursos que ya no uses:
+
 > docker volume prune
-um die volumes zu löschen wenn wir diese nicht mehr benötigen, 
+> docker image prune
+> docker network prune
 
-> docker image prune 
-um die nicht mehr benötigten Images zu löschen, 
-
-> docker network prune 
-um die nicht mehr benötigten netzwerke zu löschen
-
-wie wir nun individuelle einstellungen vornehmen an den Images, 
-das gibt es im nächsten Video. 
-
-Zum nachlesen zu Docker: 
+Documentacion oficial de Docker:
 http://docs.docker.com
 
