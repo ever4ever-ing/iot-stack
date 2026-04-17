@@ -68,7 +68,7 @@ zuerst
 dann navigieren wir in einem browser zu
 > dockerPi:1880 -> nodered
 dann in einem neuen Tab zu: 
-> dockerPi:3000 -> grafana
+> dockerPi:3001 -> grafana
 
 und spielen dort ein bisschen herum :-) 
 

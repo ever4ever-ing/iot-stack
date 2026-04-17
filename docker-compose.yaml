@@ -17,7 +17,7 @@ services:
     container_name: grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3001:3000"
     volumes: 
       - grafanaData:/var/lib/grafana
     networks:
@@ -56,7 +56,7 @@ services:
     networks:
       - edge
   db:
-    image: postgres
+    image: postgres:17
     container_name: local_pgdb
     restart: always
     ports:
@@ -66,6 +66,8 @@ services:
       POSTGRES_PASSWORD: password_aa
     volumes:
       - local_pgdata:/var/lib/postgresql/data
+    networks:
+      - edge
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin4_container
